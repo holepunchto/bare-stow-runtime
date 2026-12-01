@@ -42,7 +42,7 @@
     "bare-stream": "^2.13.1"
   },
   "devDependencies": {
-    "bare-sidecar": "^0.5.12",
+    "bare-sidecar": "^1.0.0",
     "bare-stow-host": "^0.2.0",
     "brittle": "^4.0.2",
     "lunte": "^1.7.0",

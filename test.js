@@ -95,7 +95,7 @@ for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP']) {
 }
 
 function spawn(mode, opts) {
-  const sidecar = new Sidecar(worker, [mode], { stdio: 'inherit' })
+  const sidecar = new Sidecar(worker, [mode])
 
   const ipc = host.wrap(sidecar, { kill: () => sidecar.kill('SIGKILL'), ...opts })
 

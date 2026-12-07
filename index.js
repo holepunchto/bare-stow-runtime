@@ -19,8 +19,8 @@ class Runtime extends Protocol {
     stream.on('end', ondisconnect).on('close', ondisconnect)
 
     Bare.on('beforeExit', (code) => this._shutdown(code))
-      .on('uncaughtException', (err) => this._shutdown(1, err))
-      .on('unhandledRejection', (err) => this._shutdown(1, err))
+      .on('uncaughtException', (err) => this._onuncaught('uncaughtException', err))
+      .on('unhandledRejection', (err) => this._onuncaught('unhandledRejection', err))
   }
 
   async run(load, arg) {
@@ -33,6 +33,14 @@ class Runtime extends Protocol {
     } catch (err) {
       this._shutdown(1, err)
     }
+  }
+
+  // As with Bare itself, an uncaught error is left to the bundle once it
+  // listens for it.
+  _onuncaught(event, err) {
+    if (Bare.listenerCount(event) > 1) return
+
+    this._shutdown(1, err)
   }
 
   _ready() {

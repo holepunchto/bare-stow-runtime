@@ -56,6 +56,41 @@ test('runtime reports errors thrown by start', async (t) => {
   t.is(await exited, 1)
 })
 
+for (const mode of ['throws', 'rejects']) {
+  test(`runtime shuts down when the entry ${mode} without listening`, async (t) => {
+    const { ipc, exited } = spawn(mode)
+
+    await ipc.ready
+
+    const failed = new Promise((resolve) => ipc.once('error', resolve))
+
+    ipc.write(Buffer.from('go'))
+
+    t.ok((await failed).message.includes('boom'))
+    t.is(await exited, 1)
+  })
+}
+
+test('runtime leaves uncaught errors to an entry that listens for them', async (t) => {
+  const { ipc, exited } = spawn('handles')
+
+  await ipc.ready
+
+  for (const [send, expected] of [
+    ['throw', 'thrown'],
+    ['reject', 'rejected']
+  ]) {
+    const reply = new Promise((resolve) => ipc.once('data', resolve))
+
+    ipc.write(Buffer.from(send))
+
+    t.is((await reply).toString(), expected)
+  }
+
+  t.is(await ipc.terminate(), 0)
+  t.is(await exited, 0)
+})
+
 for (const mode of ['esm', 'transpiled', 'import']) {
   test(`runtime runs the default export of an entry loaded as ${mode}`, async (t) => {
     const { ipc, exited } = spawn(mode)

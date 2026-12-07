@@ -24,7 +24,7 @@ const runtime = require('bare-stow-runtime/process')
 
 ## Shutdown
 
-The worker shuts down when the host sends `terminate`, when the host goes away, when Bare is about to exit, on `SIGTERM`, `SIGINT`, or `SIGHUP` when attached through `bare-stow-runtime/process`, and on an uncaught exception or unhandled rejection. Shutting down runs `stop()`, reports any error followed by the exit code to the host if it is still there, and exits. If that takes longer than the `grace` configured by the host, 5 seconds by default, the worker exits regardless. A worker can also exit sooner than that when the host goes away. A `bare-sidecar` process, for example, exits as soon as its IPC closes. In that case, only the part of `stop()` that runs before its first `await` is sure to finish.
+The worker shuts down when the host sends `terminate`, when the host goes away, when Bare is about to exit, on `SIGTERM`, `SIGINT`, or `SIGHUP` when attached through `bare-stow-runtime/process`, and on an uncaught exception or unhandled rejection, unless the bundle listens for it on `Bare` itself. Shutting down runs `stop()`, reports any error followed by the exit code to the host if it is still there, and exits. If that takes longer than the `grace` configured by the host, 5 seconds by default, the worker exits regardless. A worker can also exit sooner than that when the host goes away. A `bare-sidecar` process, for example, exits as soon as its IPC closes. In that case, only the part of `stop()` that runs before its first `await` is sure to finish.
 
 ## License
 

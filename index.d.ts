@@ -4,7 +4,7 @@ import { Protocol } from 'bare-stow-protocol'
 /**
  * The worker side of a stowed bundle's lifecycle, layered on a `Protocol`. The worker shuts down
  * when the host sends `terminate`, when the host goes away, when Bare is about to exit, and on an uncaught
- * exception or unhandled rejection. Shutting down runs `stop()`, reports any error followed by the
+ * exception or unhandled rejection, unless the bundle listens for it on `Bare` itself. Shutting down runs `stop()`, reports any error followed by the
  * exit code to the host if it is still there, and exits. If that takes longer than the `grace`
  * configured by the host, 5 seconds by default, the worker exits regardless.
  */
